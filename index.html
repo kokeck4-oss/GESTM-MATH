@@ -1,676 +1,630 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
-  <title>Math in the Modern World | Modules 1–6 Study Lab</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #182520;
-      --muted: #61716a;
-      --paper: #f7f5ef;
-      --card: #fffefa;
-      --line: #e4e7df;
-      --green: #176b50;
-      --green-dark: #10523d;
-      --green-soft: #e9f4ed;
-      --gold: #e7b75c;
-      --blue-soft: #edf3f7;
-      --shadow: 0 10px 35px rgba(33, 55, 44, .07);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
-    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
-    a { color: var(--green-dark); }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-    .shell { min-height: 100vh; }
-    .topbar {
-      position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
-      justify-content: space-between; gap: 1rem; padding: .75rem clamp(1rem, 4vw, 3.5rem);
-      background: rgba(255, 254, 250, .94); border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(12px);
-    }
-    .brand { display: flex; align-items: center; gap: .7rem; font-weight: 800; letter-spacing: -.03em; }
-    .brand-mark {
-      display: grid; width: 2.4rem; height: 2.4rem; place-items: center; color: white;
-      background: var(--green); border-radius: .8rem; font-size: 1.2rem;
-    }
-    .top-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: .6rem; }
-    .progress-label { color: var(--muted); font-size: .88rem; }
-    .progress-track { width: 7rem; height: .5rem; overflow: hidden; background: #e6e9e2; border-radius: 9rem; }
-    .progress-fill { width: 0; height: 100%; background: var(--green); transition: width .25s ease; }
-    .soft-button, .primary-button {
-      border: 1px solid var(--line); border-radius: 999px; padding: .55rem .95rem;
-      background: var(--card); color: var(--ink); font-weight: 700;
-    }
-    .soft-button:hover { border-color: var(--green); }
-    .primary-button { border-color: var(--green); background: var(--green); color: white; }
-    .primary-button:hover { background: var(--green-dark); }
-    .layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
-    .sidebar { position: sticky; top: 4.2rem; align-self: start; max-height: calc(100vh - 4.2rem); overflow: auto; padding: 1.5rem 1rem 2rem 1.5rem; }
-    .side-title { margin: 0 0 .7rem; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-    .nav-link { display: flex; align-items: center; gap: .65rem; margin: .25rem 0; padding: .55rem .65rem; border-radius: .7rem; color: #415149; text-decoration: none; font-size: .9rem; }
-    .nav-link:hover, .nav-link:focus-visible { background: var(--green-soft); color: var(--green-dark); }
-    .nav-num { display: grid; width: 1.75rem; height: 1.75rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; font-size: .8rem; font-weight: 800; }
-    .nav-link.done .nav-num { border-color: var(--green); background: var(--green); color: white; }
-    main { min-width: 0; padding: 2rem clamp(1rem, 4vw, 3.5rem) 5rem; }
-    .hero {
-      position: relative; overflow: hidden; padding: clamp(1.5rem, 5vw, 3.4rem);
-      border-radius: 1.6rem; background: #173e32; color: white; box-shadow: var(--shadow);
-    }
-    .hero::after { position: absolute; top: -5rem; right: 4%; color: rgba(255,255,255,.07); content: "∑"; font-size: 24rem; line-height: 1; pointer-events: none; }
-    .eyebrow { position: relative; z-index: 1; color: #c6e4d4; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { position: relative; z-index: 1; max-width: 780px; margin: .7rem 0 1rem; font-size: clamp(2rem, 5vw, 4.2rem); line-height: 1.05; letter-spacing: -.055em; }
-    .hero p { position: relative; z-index: 1; max-width: 680px; margin: 0; color: #e3eee8; font-size: 1.05rem; }
-    .hero-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.4rem; }
-    .chip { padding: .35rem .7rem; border: 1px solid rgba(255,255,255,.24); border-radius: 99px; color: #f1f7f3; font-size: .8rem; }
-    .intro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin: 1rem 0 2.5rem; }
-    .intro-card { padding: 1.05rem 1.15rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
-    .intro-card strong { display: block; margin-bottom: .2rem; }
-    .intro-card span { color: var(--muted); font-size: .9rem; }
-    .section-kicker { margin: 2.6rem 0 .25rem; color: var(--green); font-size: .75rem; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
-    .overview-title { margin: 0 0 1rem; font-size: clamp(1.55rem, 3vw, 2.25rem); letter-spacing: -.04em; }
-    .overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
-    .overview-card { display: block; min-height: 8.4rem; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s; }
-    .overview-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-    .overview-card b { display: block; margin: .25rem 0; }
-    .overview-card span:last-child { color: var(--muted); font-size: .84rem; }
-    .unit { margin-top: 3rem; padding-top: .4rem; }
-    .unit-heading { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.2rem; }
-    .unit-number { display: grid; width: 3rem; height: 3rem; flex: 0 0 auto; place-items: center; border-radius: 1rem; background: var(--green-soft); color: var(--green-dark); font-size: 1.15rem; font-weight: 900; }
-    .unit-heading h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.45rem); line-height: 1.15; letter-spacing: -.045em; }
-    .unit-heading p { margin: .3rem 0 0; color: var(--muted); }
-    .complete-button { margin-left: auto; white-space: nowrap; }
-    .completion-row { display: flex; justify-content: flex-end; margin-top: .85rem; }
-    .lesson-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, .8fr); gap: 1rem; align-items: start; }
-    .stack { display: grid; gap: 1rem; }
-    .card { padding: clamp(1rem, 2.5vw, 1.4rem); border: 1px solid var(--line); border-radius: 1.1rem; background: var(--card); box-shadow: 0 4px 16px rgba(33,55,44,.025); }
-    .card h3 { margin: 0 0 .7rem; font-size: 1.12rem; letter-spacing: -.02em; }
-    .card h4 { margin: 1rem 0 .35rem; font-size: 1rem; }
-    .card p { margin: .45rem 0; }
-    .card ul, .card ol { margin: .55rem 0; padding-left: 1.35rem; }
-    .card li + li { margin-top: .25rem; }
-    .formula {
-      display: block; margin: .7rem 0; padding: .8rem 1rem; overflow-x: auto;
-      border: 1px solid #dce9dd; border-radius: .8rem; background: #f1f7f1;
-      color: #153b2e; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: .97rem; font-weight: 750; white-space: nowrap;
-    }
-    .callout { margin: .8rem 0; padding: .75rem .9rem; border-left: 4px solid var(--gold); border-radius: .35rem .8rem .8rem .35rem; background: #fff7e8; }
-    .tip { margin: .8rem 0; padding: .75rem .9rem; border-left: 4px solid #72a3c0; border-radius: .35rem .8rem .8rem .35rem; background: var(--blue-soft); }
-    .simple { display: none; margin: .7rem 0 0; padding: .7rem .85rem; border-radius: .75rem; background: #fff4d9; color: #58421c; }
-    body.kid-mode .simple { display: block; }
-    .mini-label { color: var(--muted); font-size: .73rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin: .6rem 0; font-size: .91rem; }
-    th, td { padding: .5rem .6rem; border: 1px solid var(--line); text-align: left; }
-    th { background: #f0f4ef; font-weight: 800; }
-    .exercise { border-color: #d9e9dd; background: #fbfefb; }
-    .exercise-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
-    .exercise-head h3 { margin: 0; }
-    .exercise-badge { padding: .15rem .5rem; border-radius: 99px; background: var(--green-soft); color: var(--green-dark); font-size: .7rem; font-weight: 850; text-transform: uppercase; }
-    .answer-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
-    .answer-row input { min-width: 10rem; flex: 1 1 12rem; padding: .65rem .8rem; border: 1px solid #cbd7cd; border-radius: .7rem; background: white; color: var(--ink); }
-    .feedback { min-height: 1.5rem; margin: .55rem 0 0 !important; font-size: .88rem; font-weight: 700; }
-    .feedback.good { color: var(--green-dark); }
-    .feedback.retry { color: #a1452b; }
-    details { margin-top: .55rem; }
-    summary { color: var(--green-dark); cursor: pointer; font-size: .9rem; font-weight: 750; }
-    .checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
-    .check-item { display: flex; gap: .55rem; align-items: flex-start; padding: .6rem .65rem; border: 1px solid var(--line); border-radius: .7rem; background: white; font-size: .88rem; }
-    .check-item::before { color: var(--green); content: "✓"; font-weight: 900; }
-    .sources { color: var(--muted); font-size: .84rem; }
-    .site-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
-    .search-box { width: min(15rem, 38vw); padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
-    .no-results { display: none; padding: 1rem; color: var(--muted); }
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { position: static; max-height: none; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); background: var(--card); }
-      .side-title { width: 100%; margin: 0; }
-      .nav-link { margin: 0; padding: .35rem; }
-      .nav-link span:last-child { display: none; }
-      .lesson-grid { grid-template-columns: 1fr 1fr; }
-      main { padding-top: 1.3rem; }
-    }
-    @media (max-width: 680px) {
-      .topbar { align-items: flex-start; }
-      .brand { font-size: .88rem; }
-      .top-actions { gap: .35rem; }
-      .progress-label, .progress-track { display: none; }
-      .search-box { width: 8.5rem; }
-      .intro-grid, .overview-grid, .lesson-grid { grid-template-columns: 1fr; }
-      .overview-card { min-height: 0; }
-      .unit-heading { flex-wrap: wrap; }
-      .checklist { grid-template-columns: 1fr; }
-      .hero::after { right: -5rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GE Math Reviewer: Modules 7 to 10</title>
+<style>
+:root{--bg:#04070f;--bg2:#0a0f1f;--txt:#eef2ff;--mut:#8f9cc4;--ac:#2dd4bf;--ac2:#60a5fa;--ac3:#f59e0b;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.08);--r:22px}
+[data-theme=violet]{--ac:#a78bfa;--ac2:#f472b6;--ac3:#22d3ee}
+[data-theme=rose]{--ac:#fb7185;--ac2:#fbbf24;--ac3:#a78bfa}
+[data-theme=sky]{--ac:#38bdf8;--ac2:#818cf8;--ac3:#34d399}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:auto;scroll-padding-top:90px}
+body{margin:0;font-family:'Inter','Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.65;min-height:100vh;overflow-x:hidden}
+::selection{background:var(--ac);color:#02060c}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--ac),var(--ac2));border-radius:10px}::-webkit-scrollbar-track{background:transparent}
+button{font-family:inherit}
+
+/* ---------- background ---------- */
+#fx{position:fixed;inset:0;z-index:-3;width:100%;height:100%}
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(110px);opacity:.32;animation:drift 22s ease-in-out infinite alternate;will-change:transform}
+.aurora i:nth-child(1){background:var(--ac2);top:-25%;left:-15%}
+.aurora i:nth-child(2){background:var(--ac);bottom:-30%;right:-15%;animation-delay:-8s}
+.aurora i:nth-child(3){background:var(--ac3);top:30%;left:35%;width:34vmax;height:34vmax;opacity:.14;animation-delay:-14s}
+.grid{position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%);opacity:.5}
+@keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.18) rotate(20deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.5;transform:scale(1.05)}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes blink{50%{opacity:0}}
+
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));z-index:80;box-shadow:0 0 16px var(--ac)}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;padding:12px clamp(14px,3vw,34px);background:rgba(4,7,15,.55);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;font-weight:800;font-size:18px;letter-spacing:.3px}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f;font-weight:900;font-size:15px;box-shadow:0 0 24px color-mix(in srgb,var(--ac) 60%,transparent);animation:pulse 3.5s ease-in-out infinite}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;margin-top:-3px}
+.tabs{display:flex;gap:4px;background:var(--glass);border:1px solid var(--line);padding:4px;border-radius:14px}
+.tab{background:none;border:0;color:var(--mut);padding:8px 16px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:.25s}
+.tab:hover{color:var(--txt)}
+.tab.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f;box-shadow:0 4px 18px color-mix(in srgb,var(--ac) 40%,transparent)}
+.dots{display:flex;gap:7px;align-items:center}
+.dots b{width:17px;height:17px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.2s}
+.dots b:hover{transform:scale(1.2)}
+.dots b.on{border-color:#fff;box-shadow:0 0 12px currentColor}
+.ibtn{background:var(--glass);border:1px solid var(--line);color:var(--txt);padding:8px 13px;border-radius:12px;cursor:pointer;font-weight:600;font-size:13px;transition:.25s}
+.ibtn:hover{border-color:var(--ac);box-shadow:0 0 18px color-mix(in srgb,var(--ac) 35%,transparent);transform:translateY(-1px)}
+a.ibtn{display:inline-block;text-decoration:none}
+
+/* ---------- buttons ---------- */
+.btn{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f;border:0;padding:12px 22px;border-radius:14px;font-weight:800;cursor:pointer;font-size:15px;box-shadow:0 6px 24px color-mix(in srgb,var(--ac) 35%,transparent);transition:.25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 34px color-mix(in srgb,var(--ac2) 50%,transparent)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:var(--glass);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--ac);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 30%,transparent)}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:11px}
+.btn.big{padding:16px 34px;font-size:17px;border-radius:16px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,34px) 80px}
+.hide{display:none!important}
+#access-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--txt);text-align:center}
+#access-gate p{max-width:38rem;font-size:clamp(1.1rem,3vw,1.6rem);font-weight:800}
+body:not(.access-granted)>:not(#access-gate){display:none!important}
+body.access-granted #access-gate{display:none}
+
+/* ---------- hero ---------- */
+.hero{padding:60px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:30px;background:var(--glass);border:1px solid var(--line);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ac);font-weight:700}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);animation:pulse 2s infinite}
+.hero h2{font-size:clamp(38px,6vw,70px);line-height:1.04;margin:18px 0 14px;font-weight:900;letter-spacing:-1.5px}
+.grad{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3),var(--ac));background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 6s linear infinite}
+.hero p{color:var(--mut);font-size:18px;max-width:560px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.term{background:rgba(3,5,14,.8);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px color-mix(in srgb,var(--ac2) 18%,transparent);transform:perspective(1100px) rotateY(-7deg) rotateX(3deg);transition:transform .5s}
+.term:hover{transform:perspective(1100px) rotateY(0) rotateX(0)}
+.bar3{display:flex;gap:7px;align-items:center;padding:12px 15px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
+.bar3 i{width:12px;height:12px;border-radius:50%}
+.bar3 i:nth-child(1){background:#ff5f57}.bar3 i:nth-child(2){background:#febc2e}.bar3 i:nth-child(3){background:#28c840}
+.bar3 span{margin-left:auto;font-size:12px;color:var(--mut);font-family:Consolas,monospace}
+.term pre{margin:0;padding:20px;min-height:250px;font-family:Consolas,'Fira Code',monospace;font-size:14px;line-height:1.75;white-space:pre-wrap;color:#cbd5ff}
+.tg{color:var(--ac3);font-weight:700}.nu{color:var(--ac)}.st{color:#a7f3d0}
+.term .cur{display:inline-block;width:9px;height:17px;background:var(--ac);vertical-align:-3px;margin-left:2px;animation:blink 1s step-end infinite}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 10px}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px 18px;backdrop-filter:blur(10px);transition:.3s}
+.stat:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--ac) 50%,transparent)}
+.stat b{display:block;font-size:30px;font-weight:900;line-height:1.1}
+.stat span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:290px 1fr;gap:30px;align-items:start;margin-top:28px}
+#side{position:sticky;top:88px;background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:16px;backdrop-filter:blur(14px);max-height:calc(100vh - 110px);overflow:auto}
+#side h4{margin:2px 6px 10px;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut)}
+#side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:600;transition:.2s;border:1px solid transparent}
+#side a em{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;background:var(--glass2);transition:.2s}
+#side a:hover{color:var(--txt);background:var(--glass)}
+#side a.on{color:var(--txt);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 18%,transparent),color-mix(in srgb,var(--ac2) 18%,transparent));border-color:color-mix(in srgb,var(--ac) 35%,transparent)}
+#side a.on em{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f}
+#side a.done em{background:var(--ok);color:#03150d}
+#side a.done em::after{content:"\2713"}
+#side a.done em span{display:none}
+.mod{margin:14px 6px 4px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ac);font-weight:800}
+
+/* ---------- topic cards ---------- */
+.card{position:relative;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:var(--r);padding:clamp(18px,3vw,30px);margin:0 0 24px;border:1px solid var(--line);box-shadow:0 16px 50px rgba(0,0,0,.35);transition:border-color .3s,box-shadow .3s;overflow:hidden}
+.card:hover{border-color:color-mix(in srgb,var(--ac) 40%,transparent)}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+.th{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px}
+.num{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:20px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f;box-shadow:0 8px 26px color-mix(in srgb,var(--ac) 40%,transparent)}
+.th h3{margin:0;font-size:clamp(18px,2.4vw,24px);line-height:1.3;font-weight:800}
+.th small{display:block;color:var(--mut);font-weight:600;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:2px}
+ul.pts{list-style:none;padding:0;margin:0}
+ul.pts li{position:relative;padding:11px 14px 11px 42px;margin:8px 0;background:rgba(255,255,255,.025);border:1px solid transparent;border-radius:14px;transition:.25s}
+ul.pts li::before{content:"";position:absolute;left:16px;top:20px;width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,var(--ac),var(--ac3));transform:rotate(45deg)}
+ul.pts li:hover{background:rgba(255,255,255,.055);border-color:var(--line);transform:translateX(4px)}
+code{background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 28%,transparent);padding:1px 8px;border-radius:8px;color:#fde68a;font-family:inherit;font-weight:700;font-size:.95em}
+b{color:#fff}
+.sh{margin:22px 0 10px;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ac);font-weight:800;display:flex;align-items:center;gap:10px}
+.sh::after{content:"";flex:1;height:1px;background:var(--line)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fc{padding:13px 15px;border-radius:15px;background:rgba(255,255,255,.035);border:1px solid var(--line);transition:.25s}
+.fc:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ac) 50%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.fc b{display:block;color:var(--ac);font-size:13.5px;margin-bottom:2px}
+.fc span{font-size:14.5px;color:#d6dcf7;line-height:1.5;display:block}
+.tl{position:relative;margin:4px 0 4px 8px;padding-left:28px;border-left:2px solid color-mix(in srgb,var(--ac) 40%,transparent)}
+.ti{position:relative;margin:0 0 14px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid transparent;transition:.25s}
+.ti::before{content:"";position:absolute;left:-37px;top:17px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--ac);box-shadow:0 0 12px var(--ac)}
+.ti:hover{background:rgba(255,255,255,.06);border-color:var(--line);transform:translateX(4px)}
+.ti .yr{display:inline-block;margin-bottom:3px;padding:1px 10px;border-radius:20px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f;font-weight:800;font-size:12px}
+.ti div{font-size:15px;color:#dbe1fa}
+
+.eli{margin-top:22px}
+.e5{max-height:0;opacity:0;overflow:hidden;transition:max-height .5s,opacity .4s,margin .4s,padding .4s;background:linear-gradient(135deg,color-mix(in srgb,var(--ac2) 30%,transparent),color-mix(in srgb,var(--ac3) 20%,transparent));border:1px solid color-mix(in srgb,var(--ac2) 45%,transparent);border-radius:16px;padding:0 18px;font-size:15.5px}
+.e5.on{max-height:360px;opacity:1;margin-top:14px;padding:16px 18px}
+.mark{float:right}
+.mark.done{background:linear-gradient(135deg,var(--ok),#10b981);color:#03150d;border:0}
+
+/* ---------- exam home ---------- */
+.xh{max-width:760px;margin:48px auto 0}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.rule{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px}
+.rule b{font-size:26px;line-height:1}
+.rule span{font-size:14.5px;color:#cfd6f5}
+.warnbox{background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(251,113,133,.14));border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:14px 16px;margin:14px 0;font-weight:600}
+.xh h2{font-size:34px;margin:0 0 4px;font-weight:900}
+
+/* ---------- exam ---------- */
+#exam{max-width:1000px;margin:0 auto;padding:22px clamp(14px,3vw,24px) 60px}
+.xtop{display:flex;align-items:center;gap:18px;margin-bottom:16px;flex-wrap:wrap}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .tr{stroke:var(--glass2)}
+.ring .pr{stroke:url(#gr);stroke-dasharray:326.7;stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
+.ring.low .pr{stroke:var(--bad)}
+.timer{position:absolute;inset:0;display:grid;place-items:center;font-family:Consolas,monospace;font-weight:800;font-size:21px}
+.ring.low .timer{color:var(--bad)}
+.xinfo{flex:1;min-width:200px}
+.xinfo b{font-size:20px}
+.pbar{height:8px;background:var(--glass2);border-radius:9px;overflow:hidden;margin-top:9px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));transition:width .4s;box-shadow:0 0 14px var(--ac)}
+.qnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px;margin:14px 0 4px}
+.qnav button{width:100%;aspect-ratio:1;background:var(--glass);color:var(--mut);border:1px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700;transition:.2s;position:relative}
+.qnav button:hover{border-color:var(--ac);color:var(--txt)}
+.qnav button.done{background:linear-gradient(135deg,var(--ok),#10b981);color:#03150d;border:0}
+.qnav button.fl::after{content:"\2691";position:absolute;top:-6px;right:-3px;font-size:12px;color:var(--warn)}
+.qnav button.cur{outline:none;box-shadow:none;border:2px solid var(--ac);color:var(--txt)}
+.qcard{padding:clamp(18px,3vw,32px);animation:pop .35s both}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.qtag{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ac);font-weight:800}
+.flag{margin-left:auto}
+.flag.on{background:rgba(251,191,36,.18);border-color:var(--warn);color:var(--warn)}
+.qtext{font-size:clamp(18px,2.4vw,23px);font-weight:700;line-height:1.5;margin:0 0 20px}
+.opts{counter-reset:o;display:grid;gap:11px}
+.opt{counter-increment:o;display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:rgba(255,255,255,.035);color:var(--txt);padding:14px 16px;border:1px solid var(--line);border-radius:16px;font-size:16px;font-weight:600;cursor:pointer;transition:.22s;animation:rise .4s both}
+.opt:nth-child(2){animation-delay:.05s}.opt:nth-child(3){animation-delay:.1s}.opt:nth-child(4){animation-delay:.15s}
+.opt::before{content:counter(o,upper-alpha);flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--glass2);font-weight:900;color:var(--ac);transition:.22s}
+.opt:hover{transform:translateX(7px);border-color:var(--ac);box-shadow:0 0 24px color-mix(in srgb,var(--ac) 25%,transparent)}
+.opt.sel{border-color:var(--ac);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac2) 22%,transparent));box-shadow:0 0 30px color-mix(in srgb,var(--ac) 30%,transparent)}
+.opt.sel::before{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f}
+.xnav{display:flex;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.xnav .sp{flex:1}
+.kb{font-size:12px;color:var(--mut)}
+.kb kbd{background:var(--glass2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-family:Consolas,monospace}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(2,3,10,.7);backdrop-filter:blur(8px);animation:rise .25s both;padding:18px}
+.mbox{max-width:440px;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 40px 100px rgba(0,0,0,.7);animation:pop .3s both;text-align:center}
+.mbox h3{margin:0 0 8px;font-size:24px}
+.mbox p{color:var(--mut);margin:0 0 20px}
+.mbox .row{display:flex;gap:10px;justify-content:center}
+
+/* ---------- results ---------- */
+.res{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sring{position:relative;width:170px;height:170px;flex:none}
+.sring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.sring .tr{stroke:var(--glass2)}
+.sring .pr{stroke:url(#gr2);stroke-dasharray:471.2;stroke-dashoffset:471.2;transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)}
+.sring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.sring .mid b{font-size:44px;font-weight:900;line-height:1}
+.sring .mid span{display:block;font-size:12px;color:var(--mut);letter-spacing:1px}
+.rtxt h3{font-size:30px;margin:0 0 6px;font-weight:900}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{padding:6px 14px;border-radius:30px;border:1px solid var(--line);background:var(--glass);font-size:13px;font-weight:700;cursor:pointer;color:var(--mut);transition:.2s}
+.chip.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04070f;border:0}
+.ak{margin:10px 0;padding:14px 16px;border-left:4px solid var(--ok);background:rgba(255,255,255,.035);border-radius:14px;animation:rise .4s both}
+.ak.x{border-left-color:var(--bad)}
+.ak p{margin:0 0 6px;font-weight:600}
+.ak .y{font-size:14px;color:var(--mut)}
+.ak .c{font-size:14px;color:var(--ok);font-weight:800}
+.ak .rv2{font-size:12px;color:var(--mut);margin-top:4px}
+.note{color:var(--mut);font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90;width:100%;height:100%}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 0 10px}
+
+/* ---------- responsive ---------- */
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;padding-top:34px}.term{transform:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .layout{grid-template-columns:1fr}
+  #side{position:sticky;top:64px;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:8px;max-height:none;border-radius:16px}
+  #side h4,.mod{display:none}#side a{flex:none;white-space:nowrap}#side a span.t{display:none}
+  .rules{grid-template-columns:1fr}
+  .dots{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- print ---------- */
+@media print{
+  #fx,.aurora,.grid,header,.hero,.stats,#side,.cta,.eli .btn,#exh,#exam,footer,#prog,#confetti{display:none!important}
+  body{background:#fff;color:#111}
+  .layout{display:block;margin:0}
+  .card{background:#fff;border:1px solid #bbb;box-shadow:none;break-inside:avoid;opacity:1!important;transform:none!important;backdrop-filter:none}
+  .card::before{display:none}
+  .rv{opacity:1!important;transform:none!important}
+  b,.th h3{color:#111}.fc b{color:#0f766e}.fc span,.ti div,ul.pts li{color:#222}
+  ul.pts li,.fc,.ti{background:#fafafa;border:1px solid #e5e5e5}
+  code{color:#7c2d12;background:#fff7ed;border-color:#fdba74}
+  .e5{max-height:none!important;opacity:1!important;margin-top:8px;padding:10px 14px;background:#f3f0ff;border-color:#c4b5fd;color:#111}
+  .ti::before{background:#fff}.ti .yr{color:#04070f}
+}
+</style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">∑</span><span>Math Study Lab</span></div>
-      <div class="top-actions">
-        <label class="visually-hidden" for="search" style="position:absolute;clip:rect(0,0,0,0)">Search lessons</label>
-        <input class="search-box" id="search" type="search" placeholder="Search lessons…" aria-label="Search lessons">
-        <span class="progress-label" id="progress-label">0 of 6 complete</span>
-        <div class="progress-track" role="progressbar" aria-label="Module completion" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
-        <button class="soft-button" id="simple-toggle" type="button" aria-pressed="false">Explain simply</button>
-      </div>
-    </header>
-    <div class="layout">
-      <nav class="sidebar" aria-label="Study guide modules">
-        <p class="side-title">Your six-module path</p>
-        <a class="nav-link" href="#module-1"><span class="nav-num">1</span><span>Patterns in mathematics</span></a>
-        <a class="nav-link" href="#module-2"><span class="nav-num">2</span><span>Sets</span></a>
-        <a class="nav-link" href="#module-3"><span class="nav-num">3</span><span>Relations &amp; functions</span></a>
-        <a class="nav-link" href="#module-4"><span class="nav-num">4</span><span>Reasoning</span></a>
-        <a class="nav-link" href="#module-5"><span class="nav-num">5</span><span>Problem solving</span></a>
-        <a class="nav-link" href="#module-6"><span class="nav-num">6</span><span>Propositional logic</span></a>
-        <a class="nav-link" href="#coverage"><span class="nav-num">✓</span><span>Coverage checklist</span></a>
-      </nav>
-      <main>
-        <section class="hero" id="top">
-          <div class="eyebrow">GE Math · Mathematics in the Modern World</div>
-          <h1>Six modules. One friendly place to practice.</h1>
-          <p>A guided study companion for the SNSU Modules 1–6: clear summaries, worked examples, plain-language explanations, and exercises you can answer right here.</p>
-          <div class="hero-chips"><span class="chip">Learn at your pace</span><span class="chip">Practice + instant feedback</span><span class="chip">Works offline</span></div>
-        </section>
-        <div class="intro-grid" aria-label="How to use this study guide">
-          <div class="intro-card"><strong>01 · Learn</strong><span>Read the key ideas and the “why” behind each formula.</span></div>
-          <div class="intro-card"><strong>02 · Try</strong><span>Type an answer into a practice card, then check it.</span></div>
-          <div class="intro-card"><strong>03 · Remember</strong><span>Use “Explain simply” for a kid-friendly analogy. Progress saves on this device.</span></div>
-        </div>
-        <p class="section-kicker">The course at a glance</p>
-        <h2 class="overview-title">Choose a module to begin</h2>
-        <div class="overview-grid">
-          <a class="overview-card" href="#module-1"><span class="mini-label">Module 1</span><b>Patterns are everywhere</b><span>Fibonacci, golden ratio, fractals, sequences, and growth.</span></a>
-          <a class="overview-card" href="#module-2"><span class="mini-label">Module 2</span><b>Groups and set operations</b><span>Sets, subsets, complements, products, and Venn diagrams.</span></a>
-          <a class="overview-card" href="#module-3"><span class="mini-label">Module 3</span><b>Inputs and outputs</b><span>Relations, functions, domain, range, and applications.</span></a>
-          <a class="overview-card" href="#module-4"><span class="mini-label">Module 4</span><b>How we reason</b><span>Induction, deduction, conjectures, counterexamples, and logic puzzles.</span></a>
-          <a class="overview-card" href="#module-5"><span class="mini-label">Module 5</span><b>Turn words into math</b><span>Polya’s steps, percents, geometry, integers, and break-even.</span></a>
-          <a class="overview-card" href="#module-6"><span class="mini-label">Module 6</span><b>True, false, and “if…”</b><span>Propositions, logical operators, and truth tables.</span></a>
-        </div>
+<section id="access-gate" role="status" aria-live="polite"><p id="access-message">Checking access through BSIT STUDY...</p></section>
+<canvas id="fx"></canvas>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="grid"></div>
+<canvas id="confetti" class="hide"></canvas>
+<div id="prog"></div>
 
-        <section class="unit searchable" id="module-1" data-module="1">
-          <div class="unit-heading">
-            <span class="unit-number">01</span>
-            <div><h2>The nature of mathematics</h2><p>Look for patterns, describe them, and use them to understand the world.</p></div>
-          </div>
-          <div class="lesson-grid">
-            <div class="stack">
-              <article class="card">
-                <h3>Math is a way to describe patterns</h3>
-                <p>Mathematics is more than arithmetic: it is a language for patterns, shapes, quantity, and relationships. Nature gives examples such as symmetry, spirals, waves, branching trees, honeycombs, and rings in wood.</p>
-                <p class="simple"><strong>Explain simply:</strong> Math is like a pattern-finder. It helps us notice what repeats and make a good guess about what comes next.</p>
-                <h4>Fibonacci sequence</h4>
-                <p>Start with 0, 1 (or 1, 1). Each new term is the sum of the two before it.</p>
-                <span class="formula">0, 1, 1, 2, 3, 5, 8, 13, 21, 34, … &nbsp; | &nbsp; Fₙ = Fₙ₋₁ + Fₙ₋₂</span>
-                <p>Flower petals, pinecone and sunflower spirals are often described with Fibonacci numbers. These are common patterns, not a promise that every example in nature follows the sequence exactly.</p>
-                <h4>Golden ratio, Φ</h4>
-                <p>Φ is about 1.618. Ratios of neighboring Fibonacci numbers approach this value as the numbers grow: 13/8 ≈ 1.625; 21/13 ≈ 1.615.</p>
-                <span class="formula">If a &gt; b: (a + b) / a = a / b = Φ ≈ 1.618</span>
-                <p class="simple"><strong>Explain simply:</strong> Look at neighboring Fibonacci numbers and divide the bigger by the smaller. The answer gets closer to about 1.6.</p>
-              </article>
-              <article class="card">
-                <h3>Shapes and repeating patterns</h3>
-                <ul>
-                  <li><strong>Tessellation (tiling):</strong> shapes cover a flat surface with no gaps or overlaps. Examples include floor tiles, honeycomb cells, and some scales.</li>
-                  <li><strong>Fractal:</strong> a pattern repeats in a similar way at different sizes. Branching trees, coastlines, clouds, and some shells show fractal-like patterns.</li>
-                  <li><strong>Other patterns:</strong> hexagons (honeycomb and snowflakes), concentric circles (ripples and tree rings), symmetry, spirals, and patterns in space.</li>
-                  <li><strong>Abstract reasoning:</strong> find what changes or repeats in a sequence of shapes—color, size, position, or shape—and use the rule to choose what comes next.</li>
-                </ul>
-                <p class="simple"><strong>Explain simply:</strong> A tessellation is like a puzzle that covers the whole table neatly. A fractal is a big shape with little copies of its pattern inside.</p>
-                <div class="tip"><strong>Watch out:</strong> A picture can suggest a pattern, but observations alone do not prove a rule is always true. That is why mathematicians test their guesses.</div>
-              </article>
-              <article class="card">
-                <h3>Number patterns and population growth</h3>
-                <p>A sequence is an ordered list made by a rule. Look at differences (add/subtract), ratios (multiply/divide), or alternating rules before guessing.</p>
-                <p>For continuous exponential population growth, the module uses:</p>
-                <span class="formula">A = P e<sup>rt</sup> &nbsp; (e ≈ 2.718)</span>
-                <ul><li><strong>P</strong> is the starting population.</li><li><strong>r</strong> is the growth rate written as a decimal.</li><li><strong>t</strong> is elapsed time.</li><li><strong>A</strong> is the population after that time.</li></ul>
-                <p>Example: A = 30e<sup>0.02t</sup> means an initial population of 30 thousand, growing at 2% per year. At t = 0, A = 30 thousand; after 26 years, A ≈ 50.46 thousand.</p>
-                <p class="simple"><strong>Explain simply:</strong> Start with the original number, then let it grow by the same percentage again and again over time.</p>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Pattern practice</h3></div>
-                <p>Continue the Fibonacci list with the next three numbers: 13, 21, 34, 55, __, __, __.</p>
-                <div class="answer-row"><input aria-label="Your next three Fibonacci numbers" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="89,144,233">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>Each term adds the previous two: 34 + 55 = 89; 55 + 89 = 144; 89 + 144 = 233.</p></details>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Growth practice</h3></div>
-                <p>A model is A = 20e<sup>0.03t</sup>. What is the starting population (in the model’s units), at t = 0?</p>
-                <div class="answer-row"><input aria-label="Starting population" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="20">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>Substitute t = 0: A = 20e⁰ = 20 × 1 = 20. If the model’s population unit is thousands, that means 20,000 people.</p></details>
-              </article>
-            </div>
-            <aside class="stack">
-              <article class="card"><h3>Quick recap</h3><ul><li>Find the rule behind a pattern.</li><li>Fibonacci: add the previous two terms.</li><li>Tessellation: no gaps or overlaps.</li><li>Fractal: similar structure at different scales.</li><li>Exponential growth compounds over time.</li></ul></article>
-              <article class="card"><h3>Check yourself</h3><p>Can you explain why a honeycomb is a tessellation and name one natural pattern that looks fractal-like?</p><p class="simple"><strong>Simple answer:</strong> Honeycomb cells fit together without empty spaces; a tree’s branches repeat a branching shape.</p></article>
-            </aside>
-          </div>
-          <div class="completion-row"><button class="soft-button complete-button" type="button" data-complete="1">Mark complete</button></div>
-        </section>
-
-        <section class="unit searchable" id="module-2" data-module="2">
-          <div class="unit-heading">
-            <span class="unit-number">02</span>
-            <div><h2>The language of sets</h2><p>Sets are collections. Set symbols let us compare and combine collections precisely.</p></div>
-          </div>
-          <div class="lesson-grid">
-            <div class="stack">
-              <article class="card">
-                <h3>What is a set?</h3>
-                <p>A <strong>set</strong> is a well-defined collection of distinct objects. Write members inside braces. Order does not matter, and duplicates do not add new members: {1, 2, 2, 3} = {1, 2, 3}.</p>
-                <p>Two ways to describe one:</p>
-                <ul><li><strong>Roster:</strong> list members, e.g. {2, 4, 6, 8}.</li><li><strong>Set-builder:</strong> state the rule, e.g. {x ∈ ℤ | 0 &lt; x &lt; 10 and x is even}.</li></ul>
-                <span class="formula">x ∈ A means “x is in A” &nbsp; · &nbsp; x ∉ A means “x is not in A”</span>
-                <p><strong>Subset:</strong> A ⊆ B means every member of A is also in B. A proper subset A ⊊ B is contained in B but is not equal to B. Every set includes itself as a subset, and ∅ is a subset of every set. A = B exactly when each is a subset of the other.</p>
-                <p><strong>Cardinality:</strong> |A| counts the members. The empty set ∅ (or {}) has zero members. A <strong>partition</strong> splits a set into nonempty, non-overlapping parts that together contain every member.</p>
-                <p class="simple"><strong>Explain simply:</strong> A set is a labeled basket. A subset is a smaller basket whose items all came from the big basket.</p>
-              </article>
-              <article class="card">
-                <h3>Power sets and set operations</h3>
-                <p>The <strong>power set</strong> P(A) contains every subset of A, including ∅ and A. If A has n members, P(A) has 2<sup>n</sup> members.</p>
-                <span class="formula">A = {a, b} → P(A) = {∅, {a}, {b}, {a, b}} &nbsp; and &nbsp; |P(A)| = 2² = 4</span>
-                <div class="table-wrap"><table><thead><tr><th>Operation</th><th>Meaning</th><th>Example: A={1,2,3}, B={3,4}</th></tr></thead><tbody>
-                  <tr><td>Union A ∪ B</td><td>In A or B (or both)</td><td>{1,2,3,4}</td></tr>
-                  <tr><td>Intersection A ∩ B</td><td>In both</td><td>{3}</td></tr>
-                  <tr><td>Difference A \\ B</td><td>In A, not in B</td><td>{1,2}</td></tr>
-                  <tr><td>Complement A′</td><td>In the universal set U, not in A</td><td>Depends on U</td></tr>
-                  <tr><td>Symmetric difference A △ B</td><td>In exactly one of A and B</td><td>{1,2,4}</td></tr>
-                </tbody></table></div>
-                <p>Disjoint sets have no shared members: A ∩ B = ∅. Difference depends on order (A \\ B need not equal B \\ A). A × B is the <strong>Cartesian product</strong>: every ordered pair (a,b) with a ∈ A and b ∈ B. For finite sets, |A × B| = |A| × |B|.</p>
-                <p class="simple"><strong>Explain simply:</strong> Union means everyone invited to either party; intersection means people who went to both.</p>
-              </article>
-              <article class="card">
-                <h3>Venn diagrams and counting</h3>
-                <p>For two sets, avoid counting shared members twice:</p>
-                <span class="formula">|A ∪ B| = |A| + |B| − |A ∩ B|</span>
-                <p>For three sets, put the all-three intersection in the center first. Subtract it from each pairwise intersection to get pair-only regions, then use each set’s total to find its only-that-set region.</p>
-                <span class="formula">|A ∪ B ∪ C| = |A|+|B|+|C|−|A∩B|−|A∩C|−|B∩C|+|A∩B∩C|</span>
-                <p>Worked example from the module: 64 took math, 94 chemistry, 58 physics; pairwise counts are 26, 28, 22, and 14 took all three. Only math = 64 − (26−14) − (28−14) − 14 = 24. Only chemistry = 60; only physics = 22; only one course = 106.</p>
-                <p class="simple"><strong>Explain simply:</strong> Put the people who chose all three activities in the middle first. Then fill in the overlapping parts so nobody gets counted twice.</p>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Set-operation practice</h3></div>
-                <p>If A = {1, 2, 3} and B = {3, 4}, type A ∩ B (members shared by both).</p>
-                <div class="answer-row"><input aria-label="Intersection of A and B" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="3|{3}">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>Compare the lists. Only 3 appears in both, so A ∩ B = {3}.</p></details>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Venn-diagram practice</h3></div>
-                <p>Twenty people like tea, 15 like coffee, and 5 like both. How many like tea or coffee?</p>
-                <div class="answer-row"><input aria-label="Number who like tea or coffee" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="30">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>|T ∪ C| = 20 + 15 − 5 = 30. Subtract the shared five because they were counted twice.</p></details>
-              </article>
-            </div>
-            <aside class="stack">
-              <article class="card"><h3>Keep the symbols straight</h3><p><strong>∈</strong> asks if an object is inside a set. <strong>⊆</strong> compares whole sets. For example, 3 ∈ {1,2,3}, while {1,3} ⊆ {1,2,3}.</p><div class="callout">Braces matter: 0 is a number; {0} is a set with one member.</div></article>
-              <article class="card"><h3>Quick recap</h3><ul><li>Order and repeats do not matter in a set.</li><li>Union = either; intersection = both.</li><li>Complement needs a stated universal set.</li><li>Cartesian products make ordered pairs.</li><li>Venn diagrams help track overlaps.</li></ul></article>
-            </aside>
-          </div>
-          <div class="completion-row"><button class="soft-button complete-button" type="button" data-complete="2">Mark complete</button></div>
-        </section>
-
-        <section class="unit searchable" id="module-3" data-module="3">
-          <div class="unit-heading">
-            <span class="unit-number">03</span>
-            <div><h2>The language of relations and functions</h2><p>Pair inputs with outputs, then ask whether the rule behaves like a function.</p></div>
-          </div>
-          <div class="lesson-grid">
-            <div class="stack">
-              <article class="card">
-                <h3>Sets, ordered pairs, and relations</h3>
-                <p>An ordered pair (x,y) keeps its order: x is first, y is second. A <strong>relation</strong> from A to B is a collection of pairs from A × B. Relations can be shown as a list of pairs, a table, a graph, or a mapping diagram.</p>
-                <p>The <strong>domain</strong> is the set of first coordinates (inputs); the <strong>range</strong> is the set of second coordinates actually used (outputs). For {(−2,3),(4,5),(6,−5)}, domain = {−2,4,6}, range = {−5,3,5}.</p>
-                <p class="simple"><strong>Explain simply:</strong> A pair is a little “from → to” note. The domain is all the starts; the range is all the ends that were reached.</p>
-              </article>
-              <article class="card">
-                <h3>When is a relation a function?</h3>
-                <p>A <strong>function</strong> assigns every allowed input exactly one output. Different inputs are allowed to share an output. An input repeated with the same output is still fine; one input linked to two different outputs is not a function. If a declared domain includes an input with no output, it is not a function from that whole domain.</p>
-                <div class="tip"><strong>Vertical-line test:</strong> on a graph, if any vertical line crosses the graph more than once, it is not a function of x.</div>
-                <p>Common families named in the module: linear, inverse, constant, identity, and absolute-value functions. Two functions are equal when they have the same domain and give the same output for every input in that domain.</p>
-                <p class="simple"><strong>Explain simply:</strong> Think of a vending machine. Press one button (input), and it must give exactly one result (output). Two buttons may give the same snack.</p>
-              </article>
-              <article class="card">
-                <h3>Finding domain and range</h3>
-                <ul><li>For a list of ordered pairs: collect first coordinates for the domain, second coordinates for the range; list each value once.</li><li>For a rule: identify inputs that make the rule defined, then identify possible outputs.</li><li>For a real square root, the expression under the root must be ≥ 0.</li></ul>
-                <p>Example: f(x) = 2x + 1 has domain ℝ and range ℝ. For h(x) = √(x − 4), require x − 4 ≥ 0, so the domain is [4, ∞); square roots are nonnegative, so the range is [0, ∞).</p>
-                <p>Application example: four circular ponds of radius r fit inside a square with side 4r. Grass area = square area − pond area:</p>
-                <span class="formula">A(r) = (4r)² − 4πr² = (16 − 4π)r²</span>
-                <p>Weekly earnings with a Php 340 base salary and 6% commission on d pesos of sales: f(d) = 340 + 0.06d.</p>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Function check</h3></div>
-                <p>Is {(1,2), (1,3), (2,4)} a function? Answer yes or no.</p>
-                <div class="answer-row"><input aria-label="Is the relation a function?" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="no|not a function">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>Input 1 is paired with two different outputs (2 and 3), so the relation fails the “exactly one output per input” rule.</p></details>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Domain practice</h3></div>
-                <p>For h(x) = √(x − 4), what is the smallest allowed real input x?</p>
-                <div class="answer-row"><input aria-label="Smallest allowed input" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="4|x=4">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>x − 4 must be at least zero. Thus x ≥ 4, and the smallest allowed input is 4.</p></details>
-              </article>
-            </div>
-            <aside class="stack">
-              <article class="card"><h3>Quick test</h3><p>Check a relation in this order:</p><ol><li>List its input values.</li><li>See if any input has two different outputs.</li><li>If a whole domain is specified, check every domain value is assigned.</li></ol></article>
-              <article class="card"><h3>Notation note</h3><p>ℝ means real numbers. [4, ∞) means all real numbers from 4 upward, including 4. Parentheses exclude an endpoint; square brackets include it.</p></article>
-            </aside>
-          </div>
-          <div class="completion-row"><button class="soft-button complete-button" type="button" data-complete="3">Mark complete</button></div>
-        </section>
-
-        <section class="unit searchable" id="module-4" data-module="4">
-          <div class="unit-heading">
-            <span class="unit-number">04</span>
-            <div><h2>Inductive and deductive reasoning</h2><p>Use observations to make a conjecture; use rules to prove a conclusion.</p></div>
-          </div>
-          <div class="lesson-grid">
-            <div class="stack">
-              <article class="card">
-                <h3>Two ways to reason</h3>
-                <div class="table-wrap"><table><thead><tr><th>Inductive reasoning</th><th>Deductive reasoning</th></tr></thead><tbody>
-                  <tr><td>Specific examples → a general pattern or conjecture</td><td>General rule + specific facts → a necessary conclusion</td></tr>
-                  <tr><td>Suggests a rule; more examples may disprove it</td><td>If the premises and logic are sound, the conclusion follows</td></tr>
-                  <tr><td>Example: 3, 6, 9, 12, so guess 15 next</td><td>Supplementary angles sum to 180°. One is 120°, so the other is 60°</td></tr>
-                </tbody></table></div>
-                <p>A <strong>conjecture</strong> is a conclusion suggested by examples. Test universal claims with a <strong>counterexample</strong>: one case that breaks the claim proves it is not always true.</p>
-                <p>Example: “x² &gt; x for every x” is false: x = 1 gives 1² = 1, not greater than 1. Also, √(x²) = |x|, not always x; x = −3 is a counterexample to √(x²) = x.</p>
-                <p class="simple"><strong>Explain simply:</strong> Induction is seeing a few clues and guessing the rule. Deduction is using a rule you already know to solve one particular case.</p>
-              </article>
-              <article class="card">
-                <h3>Test a pattern, then prove a rule</h3>
-                <p>Consider this procedure: choose n, multiply by 8, add 6, divide by 2, subtract 3. Trying a few values suggests the answer is four times the start. To prove it for every n, use algebra:</p>
-                <span class="formula">(8n + 6) / 2 − 3 = 4n + 3 − 3 = 4n</span>
-                <p>Examples help you discover a conjecture; algebra verifies it for any starting number.</p>
-                <p class="simple"><strong>Explain simply:</strong> Try the number machine with a few numbers to guess what it does. Then use n as a mystery number to prove the machine’s rule always works.</p>
-              </article>
-              <article class="card">
-                <h3>Logic puzzles with a chart</h3>
-                <p>When matching people with jobs or roles, make a grid. Mark impossible pairings from each clue. When one person has only one possible role left, assign it; then remove that role from everyone else. Repeat until the chart is complete. This organizes deductive reasoning so clues are not forgotten.</p>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Induction practice</h3></div>
-                <p>Use the pattern 2, 5, 10, 17, 26, … to predict the next number.</p>
-                <div class="answer-row"><input aria-label="Next number in the sequence" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="37">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>The differences are +3, +5, +7, +9, so the next difference is likely +11. Then 26 + 11 = 37. This is a pattern-based conjecture.</p></details>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Deduction practice</h3></div>
-                <p>If every square is a rectangle, and shape S is a square, what must S also be?</p>
-                <div class="answer-row"><input aria-label="What must shape S be?" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="rectangle|a rectangle">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>Apply the general rule (“every square is a rectangle”) to the specific fact that S is a square. Therefore S is a rectangle.</p></details>
-              </article>
-            </div>
-            <aside class="stack">
-              <article class="card"><h3>Spot the difference</h3><ul><li>“I tested 5 cases and they worked, so this probably holds” → inductive.</li><li>“The rule applies to this case, so the conclusion must follow” → deductive.</li><li>One counterexample defeats an “all” or “every” claim.</li></ul></article>
-              <article class="card"><h3>Common caution</h3><p>A repeated pattern is evidence for a conjecture, not automatically a proof. To prove a general claim, show why it works for every allowed value.</p></article>
-            </aside>
-          </div>
-          <div class="completion-row"><button class="soft-button complete-button" type="button" data-complete="4">Mark complete</button></div>
-        </section>
-
-        <section class="unit searchable" id="module-5" data-module="5">
-          <div class="unit-heading">
-            <span class="unit-number">05</span>
-            <div><h2>Problem-solving strategies</h2><p>Translate the story into math, solve it, then check that the answer makes sense.</p></div>
-          </div>
-          <div class="lesson-grid">
-            <div class="stack">
-              <article class="card">
-                <h3>Polya’s four steps</h3>
-                <ol><li><strong>Understand:</strong> What is being asked? What facts are given? Choose a variable and label it.</li><li><strong>Devise a plan:</strong> Draw a diagram, make a table, or write an equation.</li><li><strong>Carry out the plan:</strong> Solve carefully, keeping units.</li><li><strong>Look back:</strong> Substitute/check, interpret, and write a complete answer.</li></ol>
-                <p class="simple"><strong>Explain simply:</strong> Read the puzzle, pick a plan, do the math, and check your work before you say “done.”</p>
-              </article>
-              <article class="card">
-                <h3>Translate common word problems</h3>
-                <ul>
-                  <li><strong>Numbers:</strong> “3 less than x” is x − 3. “Twice the difference of x and 1” is 2(x − 1).</li>
-                  <li><strong>Percents:</strong> turn p% into p/100. “Of” means multiply. 45% of 125 = 0.45 × 125 = 56.25. If a price x includes 8.25% tax, total = 1.0825x.</li>
-                  <li><strong>Rectangles:</strong> perimeter P = 2L + 2W. Translate “length is 1 more than 3 times width” as L = 3W + 1.</li>
-                  <li><strong>Angles:</strong> supplementary angles total 180°; complementary angles total 90°.</li>
-                  <li><strong>Consecutive integers:</strong> x, x+1, x+2. Consecutive even or odd integers: x, x+2, x+4 (start x is even or odd, respectively).</li>
-                  <li><strong>Break-even:</strong> cost C = revenue R. A fixed cost belongs in C; revenue is selling price × units sold.</li>
-                </ul>
-                <p class="simple"><strong>Explain simply:</strong> Give the unknown a name, turn each sentence into a math sentence, and use the story’s clues to solve for the name.</p>
-              </article>
-              <article class="card">
-                <h3>Worked examples</h3>
-                <h4>Tax included</h4><p>A case costs Php 541.25 after 8.25% tax. Let x be the before-tax cost: 1.0825x = 541.25, so x = Php 500. Check: 500 + 0.0825(500) = 541.25.</p>
-                <h4>Rectangle</h4><p>Length L = 3W + 1 and perimeter is 26: 2L + 2W = 26. Substitute: 2(3W + 1) + 2W = 26 → W = 3, L = 10 inches.</p>
-                <h4>Break-even</h4><p>Cost C = 50 + 5x; revenue R = 15x. Set equal: 50 + 5x = 15x → x = 5 items. At five items, both cost and revenue are 75.</p>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Discount practice</h3></div>
-                <p>A couch costs Php 440 after a 45% markdown. What was its original price?</p>
-                <div class="answer-row"><input aria-label="Original price of the couch" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="800|php 800">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>After a 45% discount, 55% remains. Let the original price be x: 0.55x = 440, so x = Php 800. Savings = Php 360.</p></details>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Consecutive-integer practice</h3></div>
-                <p>Three consecutive odd integers add to 57. Type all three, separated by commas.</p>
-                <div class="answer-row"><input aria-label="Three consecutive odd integers" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="17,19,21">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>Let them be x, x+2, x+4. Then 3x+6=57, so x=17. The integers are 17, 19, 21.</p></details>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Break-even practice</h3></div>
-                <p>Cost C = 1000 + 100x and revenue R = 150x. How many items must be sold to break even?</p>
-                <div class="answer-row"><input aria-label="Break-even number of items" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="20">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>Set cost equal to revenue: 1000 + 100x = 150x. Thus 1000 = 50x and x = 20 items.</p></details>
-              </article>
-            </div>
-            <aside class="stack">
-              <article class="card"><h3>Useful mini-formula sheet</h3><span class="formula">Percent of amount = (percent ÷ 100) × amount</span><span class="formula">Rectangle perimeter = 2L + 2W</span><span class="formula">Complementary = 90° · Supplementary = 180°</span><span class="formula">Break-even when C = R</span></article>
-              <article class="card"><h3>Look-back checklist</h3><ul><li>Does the value answer the actual question?</li><li>Are the units and labels included?</li><li>Does substituting the answer satisfy the original facts?</li><li>Is the answer reasonable (e.g. a whole number of items)?</li></ul></article>
-            </aside>
-          </div>
-          <div class="completion-row"><button class="soft-button complete-button" type="button" data-complete="5">Mark complete</button></div>
-        </section>
-
-        <section class="unit searchable" id="module-6" data-module="6">
-          <div class="unit-heading">
-            <span class="unit-number">06</span>
-            <div><h2>Propositions and truth tables</h2><p>Break statements into parts and track exactly when each logical sentence is true.</p></div>
-          </div>
-          <div class="lesson-grid">
-            <div class="stack">
-              <article class="card">
-                <h3>Propositions: statements with truth values</h3>
-                <p>A <strong>proposition</strong> is a declarative sentence that is either true (T) or false (F), but not both. A false statement is still a proposition. A question, command, or exclamation is not a proposition; an open sentence such as “x + 2 = 11” has no truth value until x is specified.</p>
-                <p>A <strong>simple proposition</strong> cannot be split into smaller propositions. A <strong>compound proposition</strong> joins or changes propositions using logical operators.</p>
-                <p class="simple"><strong>Explain simply:</strong> A proposition is a sentence you can honestly label true or false. “Close the door!” is a command, so it is neither.</p>
-              </article>
-              <article class="card">
-                <h3>The five common logical operators</h3>
-                <div class="table-wrap"><table><thead><tr><th>Name</th><th>Symbol</th><th>Read it as</th><th>When true?</th></tr></thead><tbody>
-                  <tr><td>Negation</td><td>¬p or ~p</td><td>not p</td><td>When p is false</td></tr>
-                  <tr><td>Conjunction</td><td>p ∧ q</td><td>p and q</td><td>Only when both are true</td></tr>
-                  <tr><td>Disjunction</td><td>p ∨ q</td><td>p or q</td><td>When at least one is true (inclusive or)</td></tr>
-                  <tr><td>Conditional</td><td>p → q</td><td>if p, then q</td><td>False only when p is true and q is false</td></tr>
-                  <tr><td>Biconditional</td><td>p ↔ q</td><td>p if and only if q</td><td>When p and q have the same truth value</td></tr>
-                </tbody></table></div>
-                <p>For p = “I study” and q = “I pass,” p ∧ q means “I study and I pass”; ¬p means “I do not study”; p → q means “If I study, then I pass.” In a conditional, p is the hypothesis and q the conclusion. “q only if p” translates as q → p.</p>
-                <div class="callout"><strong>Conditional memory trick:</strong> “If p, then q” makes a promise only when p happens. It is broken only if p happens but q does not.</div>
-                <p class="simple"><strong>Explain simply:</strong> “AND” needs both boxes checked. “OR” needs at least one. “If p then q” is only broken when p happens but q fails.</p>
-              </article>
-              <article class="card">
-                <h3>Truth tables show every possibility</h3>
-                <p>With n simple propositions, a complete truth table has 2<sup>n</sup> rows. Build columns for the basic variables first, then evaluate the inside parts of the compound statement one step at a time.</p>
-                <div class="table-wrap"><table><thead><tr><th>p</th><th>q</th><th>¬p</th><th>p ∧ q</th><th>p ∨ q</th><th>p → q</th><th>p ↔ q</th></tr></thead><tbody>
-                  <tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
-                  <tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td></tr>
-                  <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
-                  <tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
-                </tbody></table></div>
-                <p>A <strong>tautology</strong> is true in every row, e.g. p ∨ ¬p. A <strong>contradiction</strong> is false in every row, e.g. p ∧ ¬p. A statement that is true in some rows and false in others is a contingency.</p>
-                <p class="simple"><strong>Explain simply:</strong> A truth table is a checklist of every possible true/false setting, so no possibility gets missed.</p>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Proposition practice</h3></div>
-                <p>Is “What time is it?” a proposition? Answer yes or no.</p>
-                <div class="answer-row"><input aria-label="Is the question a proposition?" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="no">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>It is a question, not a declarative sentence with a truth value. Therefore it is not a proposition.</p></details>
-              </article>
-              <article class="card exercise" data-answers>
-                <div class="exercise-head"><span class="exercise-badge">Try it</span><h3>Truth-table practice</h3></div>
-                <p>If p is false and q is false, what is the truth value of p → q?</p>
-                <div class="answer-row"><input aria-label="Truth value of p implies q" autocomplete="off"><button class="primary-button check-answer" type="button" data-answer="true|t">Check</button></div>
-                <p class="feedback" aria-live="polite"></p>
-                <details><summary>Show the steps</summary><p>A conditional is false only in the T → F row. With p = F, the conditional is true, regardless of q.</p></details>
-              </article>
-            </div>
-            <aside class="stack">
-              <article class="card"><h3>Translate carefully</h3><ul><li>“But” usually acts like AND.</li><li>Inclusive “or” allows both parts to be true.</li><li>“Not p” negates the whole proposition p.</li><li>“p only if q” means p → q.</li><li>“p if and only if q” means each implies the other.</li></ul></article>
-              <article class="card"><h3>Truth-table recipe</h3><ol><li>Count distinct variables.</li><li>Make 2<sup>n</sup> rows.</li><li>Fill p, q, r… in all true/false combinations.</li><li>Work from parentheses outward.</li><li>Classify the final column.</li></ol></article>
-            </aside>
-          </div>
-          <div class="completion-row"><button class="soft-button complete-button" type="button" data-complete="6">Mark complete</button></div>
-        </section>
-
-        <section class="unit searchable" id="coverage">
-          <p class="section-kicker">Before your quiz</p>
-          <h2 class="overview-title">Coverage checklist</h2>
-          <div class="card">
-            <p>Use this checklist to spot any topic that needs another review. It follows the main content and objectives in the six supplied modules.</p>
-            <div class="checklist">
-              <div class="check-item">Module 1: why mathematics matters; patterns in nature</div>
-              <div class="check-item">Module 1: Fibonacci sequence and golden ratio</div>
-              <div class="check-item">Module 1: tessellations, fractals, hexagons, concentric circles, symmetry</div>
-              <div class="check-item">Module 1: number patterns, abstract reasoning, population growth</div>
-              <div class="check-item">Module 2: roster/set-builder notation, membership, subsets, equality</div>
-              <div class="check-item">Module 2: empty set, cardinality, power set, partition</div>
-              <div class="check-item">Module 2: union, intersection, difference, complement, symmetric difference</div>
-              <div class="check-item">Module 2: Cartesian product and Venn-diagram word problems</div>
-              <div class="check-item">Module 3: ordered pairs, relations, domain and range</div>
-              <div class="check-item">Module 3: function rule, mapping diagrams, vertical-line test</div>
-              <div class="check-item">Module 3: function families, equality, domains/ranges, applications</div>
-              <div class="check-item">Module 4: inductive vs. deductive reasoning; conjectures and counterexamples</div>
-              <div class="check-item">Module 4: algebraic deduction and chart-based logic puzzles</div>
-              <div class="check-item">Module 5: Polya’s four problem-solving steps</div>
-              <div class="check-item">Module 5: number, percent, geometry, and angle problems</div>
-              <div class="check-item">Module 5: consecutive integers and break-even problems</div>
-              <div class="check-item">Module 6: propositions, truth values, simple/compound statements</div>
-              <div class="check-item">Module 6: negation, AND, OR, conditional, biconditional</div>
-              <div class="check-item">Module 6: truth tables, tautologies, contradictions</div>
-            </div>
-          </div>
-          <p class="section-kicker">Study tip</p>
-          <div class="card"><p>Try each exercise before opening its steps. If an answer is marked incorrect, check the format or try again—the checker accepts common variations in spacing, braces, and capitalization. Mark a module complete when you can explain its main idea without looking.</p></div>
-        </section>
-        <footer class="site-footer">
-          <p>Made as an offline study companion based on the six GE Math Learning Module PDFs provided: Modules 1–6 (SNSU). The original PDFs remain the source of truth for instructor-specific instructions and assessments.</p>
-          <p>Tip: use your browser’s Print command to save a paper copy. Your module completion and explain-simply preference are saved locally in this browser.</p>
-        </footer>
-      </main>
-    </div>
+<header id="topbar">
+  <div class="brand"><div class="logo">M</div><div>GE Math Reviewer<small>Mathematics in the Modern World</small></div></div>
+  <div class="tabs">
+    <button class="tab on" id="tabRev" onclick="show('rev')">&#128216; Reviewer</button>
+    <button class="tab" id="tabEx" onclick="show('exh')">&#128221; Exam</button>
   </div>
-  <script>
-    (() => {
-      const progressKey = "math-study-lab-complete-v1";
-      const simpleKey = "math-study-lab-simple-v1";
-      let completed = [];
-      try { completed = JSON.parse(localStorage.getItem(progressKey) || "[]"); } catch { completed = []; }
+  <div class="dots" id="dots" title="Accent color">
+    <b style="background:#2dd4bf;color:#2dd4bf" data-t="teal"></b>
+    <b style="background:#38bdf8;color:#38bdf8" data-t="sky"></b>
+    <b style="background:#a78bfa;color:#a78bfa" data-t="violet"></b>
+    <b style="background:#fb7185;color:#fb7185" data-t="rose"></b>
+  </div>
+  <button class="ibtn" onclick="toggleAll()">&#129490; ELI5 all</button>
+  <a class="ibtn" href="GE_Math_Reviewer.pdf" download="GE_Math_Reviewer.pdf">&#128229; Download PDF reviewer</a>
+</header>
 
-      const renderProgress = () => {
-        document.querySelectorAll("[data-complete]").forEach(button => {
-          const id = Number(button.dataset.complete);
-          const done = completed.includes(id);
-          button.textContent = done ? "Completed ✓" : "Mark complete";
-          button.setAttribute("aria-pressed", String(done));
-          document.querySelector(`.nav-link[href="#module-${id}"]`)?.classList.toggle("done", done);
-        });
-        document.getElementById("progress-label").textContent = `${completed.length} of 6 complete`;
-        document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(completed.length));
-        document.getElementById("progress-fill").style.width = `${completed.length / 6 * 100}%`;
-      };
+<main class="wrap">
+  <!-- REVIEWER -->
+  <section id="rev">
+    <div class="hero">
+      <div>
+        <span class="pill">Modules 7 to 10 &middot; 13 topics</span>
+        <h2>Understand <span class="grad">Math in the World</span><br>one idea at a time.</h2>
+        <p>Data, averages, variation and the normal curve. Clear summaries, formulas, worked examples and a timed 40 item practice exam.</p>
+        <div class="cta">
+          <button class="btn big" onclick="document.getElementById('t0').scrollIntoView()">Start reviewing &rarr;</button>
+          <button class="btn big ghost" onclick="show('exh')">Take the exam</button>
+        </div>
+      </div>
+      <div class="term">
+        <div class="bar3"><i></i><i></i><i></i><span>it_era.log</span></div>
+        <pre id="typer"></pre>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sTop">0/13</b><span>Topics studied</span></div>
+      <div class="stat"><b>40</b><span>Exam items</span></div>
+      <div class="stat"><b>30:00</b><span>Time limit</span></div>
+      <div class="stat"><b id="sBest">--</b><span>Best score</span></div>
+    </div>
+    <div class="layout">
+      <nav id="side"><h4>Topics</h4></nav>
+      <div id="topics"></div>
+    </div>
+  </section>
 
-      document.querySelectorAll("[data-complete]").forEach(button => {
-        button.addEventListener("click", () => {
-          const id = Number(button.dataset.complete);
-          completed = completed.includes(id) ? completed.filter(item => item !== id) : [...completed, id];
-          try { localStorage.setItem(progressKey, JSON.stringify(completed)); } catch { /* Progress still works for this page view. */ }
-          renderProgress();
-        });
-      });
-      renderProgress();
+  <!-- EXAM HOME -->
+  <section id="exh" class="hide">
+    <div class="xh">
+      <div class="card">
+        <h2>&#128221; Exam <span class="grad">Arena</span></h2>
+        <p class="note">Focus up. Once you start, there is no turning back.</p>
+        <div class="rules">
+          <div class="rule"><b>&#129518;</b><span>40 items covering all 13 topics in Modules 7 to 10</span></div>
+          <div class="rule"><b>&#9201;&#65039;</b><span>30 minutes only</span></div>
+          <div class="rule"><b>&#128584;</b><span>The reviewer is hidden during the exam</span></div>
+          <div class="rule"><b>&#128683;</b><span>Switch tabs or minimize and the exam ends. No score or answers shown.</span></div>
+        </div>
+        <p class="note">You can retake it only after 30 minutes.</p>
+        <div id="cool" class="warnbox hide"></div>
+        <button class="btn big" id="startBtn" onclick="startExam()">Start Exam &#128640;</button>
+      </div>
+      <div id="resultBox"></div>
+    </div>
+  </section>
+</main>
 
-      const simpleToggle = document.getElementById("simple-toggle");
-      let simpleMode = false;
-      try { simpleMode = localStorage.getItem(simpleKey) === "true"; } catch { /* Use the default when storage is unavailable. */ }
-      const setSimpleMode = enabled => {
-        simpleMode = enabled;
-        document.body.classList.toggle("kid-mode", enabled);
-        simpleToggle.setAttribute("aria-pressed", String(enabled));
-        simpleToggle.textContent = enabled ? "Hide simple explanations" : "Explain simply";
-        try { localStorage.setItem(simpleKey, String(enabled)); } catch { /* The toggle remains usable without storage. */ }
-      };
-      simpleToggle.addEventListener("click", () => setSimpleMode(!simpleMode));
-      setSimpleMode(simpleMode);
+<!-- EXAM -->
+<section id="exam" class="hide">
+  <div class="card" style="margin-bottom:18px">
+    <div class="xtop">
+      <div class="ring" id="ring">
+        <svg viewBox="0 0 120 120"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="pr" cx="60" cy="60" r="52"/></svg>
+        <div class="timer" id="timer">30:00</div>
+      </div>
+      <div class="xinfo"><b id="qcount"></b><div class="pbar"><i id="abar"></i></div><div class="kb" style="margin-top:8px">Keys: <kbd>1</kbd>-<kbd>4</kbd> pick &middot; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move &middot; <kbd>F</kbd> flag</div></div>
+      <button class="btn" onclick="submitExam()">Submit &#10004;</button>
+    </div>
+    <div class="qnav" id="qnav"></div>
+  </div>
+  <div class="card qcard" id="qbox"></div>
+  <div class="xnav">
+    <button class="btn ghost" onclick="go(-1)">&#9664; Prev</button>
+    <span class="sp"></span>
+    <button class="btn ghost" onclick="go(1)">Next &#9654;</button>
+  </div>
+</section>
 
-      document.querySelectorAll(".check-answer").forEach(button => {
-        button.addEventListener("click", () => {
-          const card = button.closest("[data-answers]");
-          const input = card.querySelector("input");
-          const feedback = card.querySelector(".feedback");
-          const normalize = value => value.toLowerCase().trim()
-            .replace(/[{}()\s]/g, "")
-            .replace(/,/g, "")
-            .replace(/[−–]/g, "-")
-            .replace(/∅/g, "emptyset")
-            .replace(/°/g, "");
-          const accepted = button.dataset.answer.split("|").map(normalize);
-          const correct = accepted.includes(normalize(input.value));
-          feedback.textContent = correct
-            ? "Correct—nice work! Open “Show the steps” to review why."
-            : input.value.trim()
-              ? "Not quite yet. Recheck the rule, then try again or open “Show the steps.”"
-              : "Type your answer above first.";
-          feedback.className = `feedback ${correct ? "good" : "retry"}`;
-        });
-        button.closest("[data-answers]").querySelector("input").addEventListener("keydown", event => {
-          if (event.key === "Enter") button.click();
-        });
-      });
+<footer id="foot">Made for studying. Good luck! &#128156;</footer>
 
-      const search = document.getElementById("search");
-      const searchable = [...document.querySelectorAll(".searchable")];
-      search.addEventListener("input", () => {
-        const query = search.value.trim().toLowerCase();
-        searchable.forEach(section => {
-          section.hidden = Boolean(query) && !section.textContent.toLowerCase().includes(query);
-        });
-        document.querySelector(".no-results")?.remove();
-        if (query && !searchable.some(section => !section.hidden)) {
-          const note = document.createElement("p");
-          note.className = "no-results";
-          note.textContent = "No lesson matches that search. Try another word.";
-          note.style.display = "block";
-          search.closest(".topbar").after(note);
-        }
-      });
-    })();
-  </script>
+<script>
+/* ===================== CONTENT (Modules 7 to 10) ===================== */
+const T=[{"t":"Statistics and Data Management","m":0,"sum":["Data are measurements or observations. Statistics collects, organizes, analyzes and presents data.","Descriptive statistics summarize observed data; inferential statistics use a sample to draw conclusions about a population.","Population is the full group; sample is a subset. A parameter describes a population, a statistic describes a sample."],"secs":[{"h":"Key facts","s":"grid","items":[["Descriptive","Summarize data"],["Inferential","Draw conclusions from a sample"],["Population","Full group under study"]]}],"eli5":"Statistics organizes observations. A sample is a smaller group studied to learn about a larger group."},{"t":"Variables and Measurement Levels","m":0,"sum":["Qualitative variables record categories. Quantitative variables are numbers: discrete variables count; continuous variables measure.","Levels: nominal (categories), ordinal (ordered), interval (equal gaps, no true zero), ratio (equal gaps and true zero).","Examples: color is nominal, rank ordinal, Celsius temperature interval, height or weight ratio."],"secs":[{"h":"Key facts","s":"grid","items":[["Discrete","Countable values"],["Continuous","Measurements"],["Interval","Equal gaps; no true zero"],["Ratio","Equal gaps and true zero"]]}],"eli5":"Some data name groups, some have order, and some count or measure."},{"t":"Populations, Samples and Sampling","m":0,"sum":["A representative sample reflects population characteristics. A census includes every population member.","Simple random sampling gives equal chance; systematic selects every kth member; stratified samples each subgroup.","Convenience, quota, purposive and snowball sampling may be biased. Bias can come from omitted groups, low response or outdated lists."],"secs":[{"h":"Key facts","s":"grid","items":[["Simple random","Equal chance"],["Systematic","Every kth member"],["Stratified","Sample each subgroup"],["Convenience","Available participants; watch for bias"]]}],"eli5":"A population is everyone in the study. A sample is the smaller group you ask."},{"t":"Frequency Tables and Data Displays","m":0,"sum":["Frequency counts occurrences. Relative frequency = frequency / total; percentage = relative frequency × 100.","Bar charts compare categories; pie charts show parts of a whole (slice angle = relative frequency × 360°).","A histogram displays quantitative values grouped in intervals. Describe distributions by center, range, peaks, skew and outliers."],"secs":[{"h":"Key facts","s":"grid","items":[["Relative frequency","f / n"],["Pie angle","relative frequency × 360°"],["Bar chart","Categorical data"],["Histogram","Quantitative intervals"]]}],"eli5":"Tables count values. Separate bars compare categories; touching bars show number intervals."},{"t":"The Arithmetic Mean","m":1,"sum":["Mean is the arithmetic average: sample x̄ = Σx/n; population μ = ΣX/N.","Grouped mean = Σ(midpoint × frequency) / total frequency.","Mean uses every value and is sensitive to outliers. Example: (95+83+92+81+75)/5 = 85.2."],"secs":[{"h":"Key facts","s":"grid","items":[["Sample mean","x̄ = Σx / n"],["Population mean","μ = ΣX / N"],["Grouped mean","Σ(midpoint × frequency) / N"],["Example","95,83,92,81,75 → 85.2"]]}],"eli5":"Add values and divide by how many there are. An extreme value can pull the average."},{"t":"The Median and Mode","m":1,"sum":["Median is the middle value after sorting. For odd n use (n+1)/2; for even n average the middle pair.","Mode is the most frequent value; a set may have several modes or no unique mode.","Median resists extremes: median of 2,4,5,7,8 is 5; median of 2,4,6,8 is 5."],"secs":[{"h":"Key facts","s":"grid","items":[["Odd n","Middle position (n+1)/2"],["Even n","Average the two middle values"],["Mode","Most frequent value"]]}],"eli5":"Sort values. The median is in the middle; the mode appears most often."},{"t":"Choosing a Measure of Center","m":1,"sum":["Mean, median and mode describe center using all values, the middle value or the most frequent value.","Symmetric normal data have mean = median = mode. Positive skew: tail right and mean > median; negative skew: tail left and mean < median.","With strong outliers or skew, median often better represents a typical value. Mode identifies the common response."],"secs":[{"h":"Key facts","s":"grid","items":[["Symmetric","Mean ≈ median"],["Right skew","Mean > median"],["Left skew","Mean < median"],["Outliers","Pull the mean"]]}],"eli5":"Extreme scores pull the mean. The median often stays closer to what is typical."},{"t":"Range, IQR and Quartile Deviation","m":2,"sum":["Variation describes spread. Range = highest − lowest; it uses only the extremes.","IQR = Q3 − Q1 describes the middle 50%. Quartile deviation = (Q3 − Q1)/2.","IQR and quartile deviation are less affected by extremes than the range."],"secs":[{"h":"Key facts","s":"grid","items":[["Range","Maximum − minimum"],["IQR","Q3 − Q1"],["Quartile deviation","(Q3 − Q1) / 2"]]}],"eli5":"Range uses the smallest and largest values. IQR focuses on the middle half."},{"t":"Variance and Standard Deviation","m":2,"sum":["Population variance σ² = Σ(X−μ)²/N; sample variance s² = Σ(x−x̄)²/(n−1).","Find mean, subtract it from each score, square differences, sum, then divide by N or n−1.","Standard deviation is the square root of variance and measures spread in original units. Larger SD means more spread."],"secs":[{"h":"Key facts","s":"grid","items":[["Population variance","Σ(X−μ)² / N"],["Sample variance","Σ(x−x̄)² / (n−1)"],["Standard deviation","√variance"]]}],"eli5":"Measure distances from the mean, square and average them. Standard deviation is the square root."},{"t":"Coefficient of Variation and Skewness","m":2,"sum":["Coefficient of variation: CV = (s/x̄) × 100%; it compares relative spread across groups.","Smaller CV means less relative variability. The module's skewness coefficient is Sk = 3(x̄−median)/s.","Positive skew means tail right; negative skew tail left; zero indicates symmetry."],"secs":[{"h":"Key facts","s":"grid","items":[["CV","(s / x̄) × 100%"],["Positive skew","Sk > 0; right tail"],["Negative skew","Sk < 0; left tail"]]}],"eli5":"CV compares spread across groups. Skewness tells which way the long tail points."},{"t":"The Normal Distribution","m":3,"sum":["Normal distribution is continuous, symmetric and bell-shaped. Mean = median = mode; total area is 1.","Empirical rule: about 68.26% within 1 SD, 95.44% within 2 SD, 99.72% within 3 SD.","Half the area lies on each side of the mean; exact point probability is 0."],"secs":[{"h":"Key facts","s":"grid","items":[["Shape","Symmetric bell curve"],["Within 1 SD","68.26%"],["Within 2 SD","95.44%"],["Within 3 SD","99.72%"]]}],"eli5":"A bell curve has most scores near the middle and fewer far away."},{"t":"Standard Scores and z-Scores","m":3,"sum":["A z-score tells how many standard deviations a value is above or below its mean.","Population: z=(x−μ)/σ; sample: z=(x−x̄)/s. Positive is above the mean; negative is below.","Recover a score with x=μ+zσ. Z-scores compare positions across distributions."],"secs":[{"h":"Key facts","s":"grid","items":[["Population z","(x−μ) / σ"],["Sample z","(x−x̄) / s"],["Recover x","μ + zσ"]]}],"eli5":"A z-score measures distance from average in standard-deviation steps."},{"t":"Normal Curve Areas and Applications","m":3,"sum":["The module's z-table gives area between 0 and z. For positive z, below = 0.5 + table area; above = 0.5 − table area.","For an interval on one side, subtract cumulative areas; if it crosses zero, add the two areas from zero.","Example: area from z=−1 to 2 is 0.3413+0.4772=0.8185 (81.85%). Convert raw scores to z first; x=μ+zσ converts back."],"secs":[{"h":"Key facts","s":"grid","items":[["Between 0 and z","Read table"],["Below positive z","0.5 + table area"],["Above positive z","0.5 − table area"],["Across zero","Add areas"]]}],"eli5":"Convert scores to z-scores, look up areas, then add or subtract depending on the curve section."}];
+const Q=[{"t":1,"q":"Statistics involves:","c":"Collecting, organizing, analyzing and presenting data","w":["Only drawing shapes","Measuring one person","Guessing without evidence"]},{"t":1,"q":"Descriptive statistics:","c":"Summarize observed data","w":["Select all population members","Prove every conclusion","Replace data collection"]},{"t":1,"q":"A population is:","c":"The complete group under study","w":["A selected subset","A graph","One observation"]},{"t":2,"q":"Number of siblings is a:","c":"Discrete quantitative variable","w":["Continuous qualitative","Interval category","Parameter"]},{"t":2,"q":"Height is a:","c":"Continuous quantitative variable","w":["Qualitative","Discrete count","Nominal category"]},{"t":2,"q":"Celsius temperature is which level?","c":"Interval","w":["Nominal","Ordinal","Ratio"]},{"t":3,"q":"Simple random sampling gives each member:","c":"Equal chance of selection","w":["Guaranteed selection","Volunteer role","Fixed position"]},{"t":3,"q":"Selecting every tenth person is:","c":"Systematic sampling","w":["Stratified","Convenience","Purposive"]},{"t":3,"q":"Sampling from each subgroup is:","c":"Stratified sampling","w":["Systematic","Convenience","Snowball"]},{"t":3,"q":"Choosing available participants is:","c":"Convenience sampling","w":["Simple random","Stratified","Census"]},{"t":4,"q":"Relative frequency is:","c":"Frequency divided by total","w":["Total divided by frequency","Frequency × 360","Maximum minus minimum"]},{"t":4,"q":"A pie slice angle equals:","c":"Relative frequency × 360°","w":["Frequency + total","Mean × 100","Range / 2"]},{"t":4,"q":"A histogram displays:","c":"Quantitative data grouped into intervals","w":["Only categories","A list of names","One parameter"]},{"t":5,"q":"Mean of 95,83,92,81,75 equals:","c":"85.2","w":["83.0","85.0","426"]},{"t":5,"q":"Arithmetic mean is:","c":"Sum divided by number of values","w":["Maximum minus minimum","Most common value","Middle category"]},{"t":5,"q":"Grouped mean uses:","c":"Class midpoints weighted by frequencies","w":["Only lowest boundary","Median class only","Range times sample size"]},{"t":6,"q":"Median of 2,4,5,7,8 is:","c":"5","w":["4","6","7"]},{"t":6,"q":"Median of 2,4,6,8 is:","c":"5","w":["4","6","8"]},{"t":6,"q":"Mode is the:","c":"Most frequent value","w":["Largest value","Middle value","Range"]},{"t":7,"q":"Symmetric data generally have equal:","c":"Mean and median","w":["Range and mode","Variance and mean","Maximum and minimum"]},{"t":7,"q":"Positive skew has a long tail to the:","c":"Right","w":["Left","Center","Bottom"]},{"t":7,"q":"Median is often preferred with outliers because it:","c":"Is less affected by extremes","w":["Uses all scores like mean","Must equal mode","Measures range"]},{"t":8,"q":"Range equals:","c":"Maximum − minimum","w":["Q3 − Q1","Mean / SD","Square root of variance"]},{"t":8,"q":"IQR equals:","c":"Q3 − Q1","w":["Q3 + Q1","Maximum − minimum","(Q3−Q1)/2"]},{"t":8,"q":"Quartile deviation equals:","c":"(Q3 − Q1) / 2","w":["Q3 − Q1","Maximum − minimum","Q1 + Q3"]},{"t":9,"q":"Population variance divides by:","c":"N","w":["N − 1","Mean","Standard deviation"]},{"t":9,"q":"Sample variance divides by:","c":"n − 1","w":["n + 1","Median","Q3"]},{"t":9,"q":"Standard deviation is:","c":"Square root of variance","w":["Square of mean","Q3 − Q1","Mean / n"]},{"t":10,"q":"CV is computed as:","c":"(s / x̄) × 100%","w":["x̄ / s","s − x̄","(Q3−Q1)/2"]},{"t":10,"q":"Larger CV indicates:","c":"More relative variability","w":["Less relative variability","No variability","Larger mean necessarily"]},{"t":10,"q":"Positive skew coefficient indicates:","c":"Right skew","w":["Left skew","Symmetry","No variation"]},{"t":11,"q":"Normal distribution has mean, median and mode:","c":"Equal","w":["All zero","Always different","At extremes"]},{"t":11,"q":"About what percent lies within one SD?","c":"68.26%","w":["34.13%","50%","99.72%"]},{"t":11,"q":"Total area under a normal curve is:","c":"1","w":["0","50","1000"]},{"t":12,"q":"Population z-score is:","c":"(x − μ) / σ","w":["(x + μ) / σ","σ / (x − μ)","μ − x + σ"]},{"t":12,"q":"z = −1 means one SD:","c":"Below the mean","w":["Above the mean","Equal to mean","Below zero always"]},{"t":12,"q":"If μ=60, σ=15, z=1.285, x is about:","c":"79.28","w":["41.25","60.00","75.00"]},{"t":13,"q":"Table area from 0 to z=0.45 is:","c":"0.1736","w":["0.4500","0.8264","0.5000"]},{"t":13,"q":"Area from z=−1 to z=2 is:","c":"0.8185","w":["0.4772","0.3413","0.1815"]},{"t":13,"q":"To convert a percentile z to raw score use:","c":"x = μ + zσ","w":["x = μ − z/σ","x = z − μσ","x = σ/(μ+z)"]}];
+const MOD=["Module 7: Data Management","Module 8: Measures of Central Tendency","Module 9: Measures of Variation","Module 10: Normal Distribution"];
+const MODSTART={0:0,4:1,7:2,10:3}; /* first topic index of each module */
+
+/* ===================== HELPERS ===================== */
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt=s=>esc(s).replace(/\[\[(.+?)\]\]/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const DUR=1800, COOL=30*60*1000;
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ===================== THEME ===================== */
+function setTheme(t){document.documentElement.dataset.theme=t;ls.set('geTheme',t);document.querySelectorAll('#dots b').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(window.recolor)recolor()}
+document.querySelectorAll('#dots b').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+
+/* ===================== BUILD REVIEWER ===================== */
+let done=[];try{done=JSON.parse(ls.get('mathDone','[]'))||[]}catch(e){done=[]}
+function updStats(){
+  $('sTop').textContent=done.length+'/'+T.length;
+  const b=ls.get('mathBest',null);$('sBest').textContent=b===null?'--':b+'/40';
+  document.querySelectorAll('#side a').forEach((a,i)=>a.classList.toggle('done',done.includes(i)));
+  document.querySelectorAll('.mark').forEach((m,i)=>{const d=done.includes(i);m.classList.toggle('done',d);m.textContent=d?'✓ Studied':'Mark as studied'});
+}
+function section(s){
+  let h='<div class="sh">'+esc(s.h)+'</div>';
+  if(s.s==='tl')h+='<div class="tl">'+s.items.map(i=>'<div class="ti"><span class="yr">'+esc(i[0])+'</span><div>'+fmt(i[1])+'</div></div>').join('')+'</div>';
+  else h+='<div class="fg">'+s.items.map(i=>'<div class="fc"><b>'+esc(i[0])+'</b><span>'+esc(i[1])+'</span></div>').join('')+'</div>';
+  return h;
+}
+T.forEach((x,i)=>{
+  if(i in MODSTART){const m=document.createElement('div');m.className='mod';m.textContent=MOD[MODSTART[i]];$('side').appendChild(m)}
+  const a=document.createElement('a');a.href='#t'+i;a.id='s'+i;
+  a.innerHTML='<em><span>'+(i+1)+'</span></em><span class="t">'+esc(x.t.split(/[:(]/)[0].trim())+'</span>';
+  $('side').appendChild(a);
+  const d=document.createElement('div');d.className='card rv';d.id='t'+i;
+  d.innerHTML='<div class="th"><div class="num">'+(i+1)+'</div><div><small>'+esc(MOD[x.m])+'</small><h3>'+esc(x.t)+'</h3></div></div>'
+   +'<ul class="pts">'+x.sum.map(s=>'<li>'+fmt(s)+'</li>').join('')+'</ul>'
+   +x.secs.map(section).join('')
+   +'<div class="eli"><button class="btn sm" onclick="this.parentNode.querySelector(\'.e5\').classList.toggle(\'on\')">&#129490; Explain like I\'m 5</button>'
+   +'<button class="btn sm ghost mark" onclick="toggleDone('+i+')">Mark as studied</button>'
+   +'<div class="e5">&#129490; '+esc(x.eli5)+'</div></div>';
+  $('topics').appendChild(d);
+});
+function toggleDone(i){const k=done.indexOf(i);if(k>=0)done.splice(k,1);else done.push(i);ls.set('mathDone',JSON.stringify(done));updStats()}
+let allOn=false;
+function toggleAll(){allOn=!allOn;document.querySelectorAll('.e5').forEach(e=>e.classList.toggle('on',allOn));if(!examActive)show('rev')}
+/* reveal + scroll spy + spotlight */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.05});
+document.querySelectorAll('.rv').forEach(c=>io.observe(c));
+const spy=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){document.querySelectorAll('#side a').forEach(a=>a.classList.remove('on'));const a=$('s'+e.target.id.slice(1));if(a){a.classList.add('on');if(innerWidth<=980)a.scrollIntoView({inline:'center',block:'nearest'})}}
+}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('#topics .card').forEach(c=>spy.observe(c));
+/* hero typewriter */
+const TYPE=`> open "GE Math"
+DATA -> TABLE -> GRAPH
+mean, median, mode
+range -> variance -> SD
+normal curve: 68 / 95 / 99.7
+
+> status: ready to solve`;
+const col=s=>esc(s).replace(/"([^"]*)"/g,'<span class="st">"$1"</span>').replace(/\b(\d{4})\b/g,'<span class="nu">$1</span>').replace(/^&gt;/gm,'<span class="tg">&gt;</span>');
+(function(){let i=0;const el=$('typer');
+  function step(){
+    if(i<=TYPE.length){el.innerHTML=col(TYPE.slice(0,i))+'<span class="cur"></span>';i++;setTimeout(step,i%10===0?140:30)}
+    else setTimeout(()=>{i=0;step()},3800);
+  }step();
+})();
+
+/* ===================== BACKGROUND SYMBOLS ===================== */
+(function(){
+  const cv=$('fx'),ctx=cv.getContext('2d');let W,H,P=[];
+  const SYM=['Σ','x̄','μ','σ','z','n','π','√','%','Δ','x','Q1','Q3','IQR','CV','Σ','f/n','68%'];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(let i=0;i<46;i++)P.push({x:Math.random()*1600,y:Math.random()*1000,s:SYM[i%SYM.length],v:.12+Math.random()*.4,z:10+Math.random()*20,o:.04+Math.random()*.1,r:Math.random()*6.28,w:(Math.random()-.5)*.003});
+  let colr='#2dd4bf';
+  window.recolor=()=>{colr=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#2dd4bf'};recolor();
+  (function loop(){
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=colr;
+    P.forEach(p=>{p.y-=p.v;p.r+=p.w;if(p.y<-40){p.y=H+40;p.x=Math.random()*W}
+      ctx.save();ctx.globalAlpha=p.o;ctx.font='700 '+p.z+'px Consolas,monospace';ctx.translate(p.x%W,p.y);ctx.rotate(Math.sin(p.r)*.3);ctx.fillText(p.s,0,0);ctx.restore()});
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ===================== VIEWS ===================== */
+function show(v){
+  if(examActive)return;
+  ['rev','exh','exam'].forEach(k=>$(k).classList.toggle('hide',k!==v));
+  $('tabRev').classList.toggle('on',v==='rev');$('tabEx').classList.toggle('on',v==='exh');
+  if(v==='exh')updateCool();
+  window.scrollTo(0,0);
+}
+
+/* ===================== COOLDOWN ===================== */
+let coolT=null,leftNote=false;
+function leftMs(){const l=+ls.get('mathExamLast',0)||0;return Math.max(0,l+COOL-Date.now())}
+function updateCool(){
+  clearInterval(coolT);
+  const run=()=>{
+    const m=leftMs();const b=$('cool'),s=$('startBtn');
+    if(m>0){const mm=Math.floor(m/60000),ss=Math.floor(m/1000)%60;
+      b.classList.remove('hide');
+      b.textContent=(leftNote?'🚪 You left the exam, so it was ended. ':'')+'⏳ You can retake the exam in '+mm+':'+String(ss).padStart(2,'0');
+      s.disabled=true;}
+    else{b.classList.add('hide');s.disabled=false;clearInterval(coolT);}
+  };run();coolT=setInterval(run,1000);
+}
+
+/* ===================== EXAM ===================== */
+let examActive=false,qs=[],ans={},flags={},cur=0,endAt=0,tick=null;
+
+function startExam(){
+  if(leftMs()>0)return;
+  leftNote=false;
+  qs=shuf(Q.map((q,i)=>({i,q:q.q,c:q.c,o:shuf([q.c].concat(q.w))})));
+  ans={};flags={};cur=0;endAt=Date.now()+DUR*1000;examActive=true;
+  $('topbar').classList.add('hide');$('foot').classList.add('hide');
+  ['rev','exh'].forEach(k=>$(k).classList.add('hide'));$('exam').classList.remove('hide');
+  $('resultBox').innerHTML='';
+  ls.set('mathExamState','1');ls.set('mathExamAns',JSON.stringify({}));
+  renderQ();window.scrollTo(0,0);
+  tick=setInterval(()=>{
+    const s=Math.max(0,Math.round((endAt-Date.now())/1000));
+    $('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+    $('ring').classList.toggle('low',s<=300);
+    $('pr').style.strokeDashoffset=326.7*(1-s/DUR);
+    if(s<=0)finish('time');
+  },500);
+}
+function renderQ(){
+  const q=qs[cur],n=Object.keys(ans).length;
+  $('qcount').textContent='Question '+(cur+1)+' of '+qs.length+' · '+n+' answered';
+  $('abar').style.width=(n/qs.length*100)+'%';
+  $('qbox').style.animation='none';void $('qbox').offsetWidth;$('qbox').style.animation='';
+  $('qbox').innerHTML='<div class="qhead"><span class="qtag">Item '+(cur+1)+'</span><button class="btn sm ghost flag '+(flags[q.i]?'on':'')+'" onclick="flag()">⚑ '+(flags[q.i]?'Flagged':'Flag')+'</button></div>'
+   +'<p class="qtext">'+esc(q.q)+'</p>'
+   +'<div class="opts">'+q.o.map((o,k)=>'<button class="opt '+(ans[q.i]===o?'sel':'')+'" onclick="pick('+k+')">'+esc(o)+'</button>').join('')+'</div>';
+  $('qnav').innerHTML=qs.map((x,k)=>'<button class="'+(ans[x.i]!==undefined?'done ':'')+(flags[x.i]?'fl ':'')+(k===cur?'cur':'')+'" onclick="cur='+k+';renderQ()">'+(k+1)+'</button>').join('');
+}
+function pick(k){const q=qs[cur];ans[q.i]=q.o[k];ls.set('mathExamAns',JSON.stringify(ans));renderQ()}
+function flag(){const q=qs[cur];flags[q.i]=!flags[q.i];renderQ()}
+function go(d){cur=Math.min(qs.length-1,Math.max(0,cur+d));renderQ()}
+document.addEventListener('keydown',e=>{
+  if(!examActive||document.querySelector('.modal'))return;
+  const k=e.key.toLowerCase();
+  if(['1','2','3','4'].includes(k))pick(+k-1);
+  else if(['a','b','c','d'].includes(k))pick('abcd'.indexOf(k));
+  else if(k==='arrowright')go(1);else if(k==='arrowleft')go(-1);else if(k==='f')flag();
+});
+
+function submitExam(){
+  const un=qs.length-Object.keys(ans).length,fl=Object.values(flags).filter(Boolean).length;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="mbox"><h3>Submit your exam?</h3><p>'+(un?'⚠️ You still have <b>'+un+'</b> unanswered item'+(un>1?'s':'')+'. ':'All items answered. ')+(fl?fl+' flagged. ':'')+'You cannot undo this.</p><div class="row"><button class="btn ghost" id="mNo">Keep going</button><button class="btn" id="mYes">Submit now</button></div></div>';
+  document.body.appendChild(m);
+  $('mNo').onclick=()=>m.remove();
+  $('mYes').onclick=()=>{m.remove();finish('submit')};
+}
+
+function score(a){let s=0;Q.forEach((q,i)=>{if(a[i]===q.c)s++});return s}
+
+function finish(reason,savedAns){
+  if(!examActive&&!savedAns)return;
+  const a=savedAns||ans;
+  examActive=false;clearInterval(tick);
+  document.querySelectorAll('.modal').forEach(x=>x.remove());
+  ls.set('mathExamLast',Date.now());
+  ls.del('mathExamState');ls.del('mathExamAns');
+  $('exam').classList.add('hide');$('topbar').classList.remove('hide');$('foot').classList.remove('hide');
+  $('exh').classList.remove('hide');$('rev').classList.add('hide');
+  $('tabRev').classList.remove('on');$('tabEx').classList.add('on');
+
+  /* Left the exam (tab switch / reload): no result, no answers */
+  if(reason==='tab'||reason==='reload'){
+    leftNote=true;$('resultBox').innerHTML='';
+    updateCool();window.scrollTo(0,0);return;
+  }
+
+  const s=score(a),n=Object.keys(a).length,pct=Math.round(s/40*100);
+  const best=+ls.get('mathBest',-1);if(s>best){ls.set('mathBest',s)}updStats();
+  const msg={time:'⏰ Time is up!',submit:'✅ Exam submitted'}[reason];
+  const title=pct>=90?'Outstanding! 🏆':pct>=75?'Great job! 🎉':pct>=50?'Getting there 💪':'Keep reviewing 📚';
+  $('resultBox').innerHTML='<div class="card" style="margin-top:24px">'
+   +'<div class="warnbox" style="margin-top:0">'+msg+'</div>'
+   +'<div class="res"><div class="sring"><svg viewBox="0 0 170 170"><defs><linearGradient id="gr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset=".5" stop-color="#60a5fa"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><circle class="tr" cx="85" cy="85" r="75"/><circle class="pr" id="spr" cx="85" cy="85" r="75"/></svg><div class="mid"><div><b class="grad">'+s+'/40</b><span>'+pct+'%</span></div></div></div>'
+   +'<div class="rtxt"><h3>'+title+'</h3><p class="note">Answered '+n+' of 40 · Unanswered items count as wrong.<br>You can retake the exam after 30 minutes. Head back to the Reviewer anytime.</p>'
+   +'<button class="btn sm" onclick="show(\'rev\')">Back to Reviewer</button></div></div>'
+   +'<h3 style="margin:22px 0 0">Answer Key</h3><div class="chips" id="chips"><span class="chip on" data-f="all">All 40</span><span class="chip" data-f="x">Wrong ('+(40-s)+')</span><span class="chip" data-f="ok">Correct ('+s+')</span></div><div id="akList"></div></div>';
+  const draw=f=>{
+    $('akList').innerHTML=Q.map((q,i)=>({q,i,ok:a[i]===q.c})).filter(o=>f==='all'||(f==='x'?!o.ok:o.ok)).map(({q,i,ok})=>
+      '<div class="ak '+(ok?'':'x')+'"><p>'+(i+1)+'. '+esc(q.q)+'</p><div class="y">Your answer: '+(a[i]!==undefined?esc(a[i]):'(none)')+' '+(ok?'✅':'❌')+'</div><div class="c">Correct: '+esc(q.c)+'</div>'+(ok?'':'<div class="rv2">Review: topic '+q.t+'. '+esc(T[q.t-1].t)+'</div>')+'</div>').join('')||'<p class="note">Nothing here.</p>';
+  };draw('all');
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');draw(c.dataset.f)});
+  updateCool();window.scrollTo(0,0);
+  setTimeout(()=>{const r=$('spr');if(r)r.style.strokeDashoffset=471.2*(1-s/40)},120);
+  if(pct>=75)boom();
+}
+
+/* confetti */
+function boom(){
+  const cv=$('confetti'),c=cv.getContext('2d');cv.classList.remove('hide');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#2dd4bf','#60a5fa','#f59e0b','#34d399','#f472b6'];
+  const ps=Array.from({length:150},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:-Math.random()*15-3,s:5+Math.random()*7,c:cols[Math.random()*5|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  let f=0;(function loop(){
+    c.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});
+    if(++f<190)requestAnimationFrame(loop);else{c.clearRect(0,0,cv.width,cv.height);cv.classList.add('hide')}
+  })();
+}
+
+/* Scroll progress bar */
+addEventListener('scroll',()=>{const h=document.documentElement;$('prog').style.width=(h.scrollTop/((h.scrollHeight-h.clientHeight)||1)*100)+'%'},{passive:true});
+
+/* Tab switch / leaving detection */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&examActive)finish('tab')});
+window.addEventListener('blur',()=>{if(examActive)finish('tab')});
+window.addEventListener('pagehide',()=>{if(examActive){ls.set('mathExamLast',Date.now())}});
+
+/* If page was reloaded/closed during an exam: end it quietly */
+if(ls.get('mathExamState',null)){
+  let sa={};try{sa=JSON.parse(ls.get('mathExamAns','{}'))}catch(e){}
+  examActive=true;finish('reload',sa);
+}
+
+setTheme(ls.get('geTheme','teal'));
+updStats();
+</script>
+<script type="module">
+const deniedMessage = "MUST ACCESS THROUGH BSIT_STUDY";
+const redeemUrl = "https://bsit-study.vercel.app/api/redeemViewerTicket";
+const gateMessage = document.getElementById("access-message");
+
+function denyAccess(reason) {
+  console.warn("Study material access denied:", reason);
+  gateMessage.textContent = deniedMessage;
+}
+
+async function validateViewerTicket() {
+  const url = new URL(window.location.href);
+  const ticket = url.searchParams.get("bsit_ticket");
+  const materialId = url.searchParams.get("bsit_material");
+  if (!ticket || !materialId) {
+    denyAccess("ticket or material ID is missing");
+    return;
+  }
+  try {
+    const response = await fetch(redeemUrl, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ticket, materialId})
+    });
+    if (response.status === 400 || response.status === 403) {
+      denyAccess("the server rejected the ticket");
+      return;
+    }
+    if (!response.ok) throw new Error(`Ticket service returned HTTP ${response.status}`);
+
+    const result = await response.json();
+    if (result.valid !== true || result.materialId !== materialId) {
+      denyAccess("the server returned an invalid ticket response");
+      return;
+    }
+
+    url.searchParams.delete("bsit_ticket");
+    url.searchParams.delete("bsit_material");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    document.body.classList.add("access-granted");
+  } catch (error) {
+    gateMessage.textContent = "Unable to validate access with BSIT_STUDY. Check your connection and try again.";
+    console.error("BSIT_STUDY ticket validation failed:", error);
+  }
+}
+
+validateViewerTicket();
+</script>
 </body>
 </html>
+
